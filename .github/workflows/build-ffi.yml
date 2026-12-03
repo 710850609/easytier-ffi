@@ -91,6 +91,12 @@ jobs:
 
             echo "Checking release: $TAG_NAME (prerelease=$IS_PRERELEASE)"
 
+            VERSION_NUM=$(echo "$TAG_NAME" | sed -E 's/^v([0-9].*)$/\1/')
+            if [ "$VERSION_NUM" != "$TAG_NAME" ] && dpkg --compare-versions "$VERSION_NUM" lt "2.4.0"; then
+              echo "Version $TAG_NAME is older than v2.4.0, skipping"
+              continue
+            fi
+
             if [ "$IS_PRERELEASE" = "true" ]; then
               if echo "$TAG_NAME" | grep -qi "nightly"; then
                 # Compare release body with existing release in this repo

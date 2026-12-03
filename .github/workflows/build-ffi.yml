@@ -146,7 +146,7 @@ jobs:
               echo "RELEASE_BODY_EOF"
             } >> "$GITHUB_OUTPUT"
             break
-          done < <(echo "$RELEASES" | jq -c '.[]')
+          done <<< "$(echo "$RELEASES" | jq -c '.[]')"
 
   build-ffi:
     needs: check-version

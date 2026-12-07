@@ -425,6 +425,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -440,6 +442,16 @@ jobs:
         run: gh release delete "${{ needs.check-version.outputs.source_ref }}" --yes --cleanup-tag 2>/dev/null || true
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Create annotated tag for nightly
+        if: needs.check-version.outputs.is_nightly == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          TAG="${{ needs.check-version.outputs.source_ref }}"
+          git tag -d "$TAG" 2>/dev/null || true
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
